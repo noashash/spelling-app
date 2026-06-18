@@ -19,6 +19,9 @@ HTML = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בדיקת איות</title>
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#4a7c59">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -462,6 +465,35 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = json.dumps(result, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(body)
+
+        elif parsed.path == "/manifest.json":
+            manifest = {
+                "name": "בדיקת איות",
+                "short_name": "איות",
+                "start_url": "/",
+                "display": "standalone",
+                "background_color": "#f5f0e8",
+                "theme_color": "#4a7c59",
+                "icons": [{"src": "/icon.png", "sizes": "192x192", "type": "image/png"}]
+            }
+            body = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/manifest+json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        elif parsed.path == "/icon.png":
+            # אייקון SVG המומר ל-PNG דרך canvas — מוגש כ-SVG עם content-type image/svg+xml
+            svg = '''<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#4a7c59"/>
+  <text x="96" y="140" font-family="Arial, sans-serif" font-size="120" font-weight="bold"
+        fill="white" text-anchor="middle">א</text>
+</svg>'''
+            body = svg.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
             self.end_headers()
             self.wfile.write(body)
 
